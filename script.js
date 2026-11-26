@@ -1,9 +1,9 @@
 // --- State & LocalStorage Persistence ---
 const defaultStats = {
   linksChecked: 0,
-  postAssessmentsDone: 0,
+  assessmentsDone: 0,
   scenariosSolved: 0,
-  completedChapters: [],
+  completedChapters: [], // Tracks Module 1 through Module 8
   detectiveXp: 0,
   solvedCases: []
 };
@@ -11,7 +11,7 @@ const defaultStats = {
 let stats = JSON.parse(localStorage.getItem('cs_stats')) || { ...defaultStats };
 if (!Array.isArray(stats.completedChapters)) stats.completedChapters = [];
 if (!Array.isArray(stats.solvedCases)) stats.solvedCases = [];
-if (typeof stats.postAssessmentsDone !== 'number') stats.postAssessmentsDone = 0;
+if (typeof stats.assessmentsDone !== 'number') stats.assessmentsDone = 0;
 if (typeof stats.detectiveXp !== 'number') stats.detectiveXp = 0;
 
 let currentUser = JSON.parse(localStorage.getItem('cs_currentUser')) || null;
@@ -29,6 +29,7 @@ const loginGate = document.getElementById('loginGate');
 const appShell = document.getElementById('appShell');
 
 function checkAuthState() {
+  if (!loginGate || !appShell) return;
   if (currentUser) {
     loginGate.classList.add('hidden');
     appShell.classList.remove('hidden');
@@ -40,34 +41,44 @@ function checkAuthState() {
 }
 
 function showGateForm(which) {
-  document.getElementById('loginForm').classList.toggle('hidden', which !== 'login');
-  document.getElementById('registerForm').classList.toggle('hidden', which !== 'register');
-  document.getElementById('forgotForm').classList.toggle('hidden', which !== 'forgot');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const forgotForm = document.getElementById('forgotForm');
+  const loginTabBtn = document.getElementById('loginTabBtn');
+  const registerTabBtn = document.getElementById('registerTabBtn');
 
-  document.getElementById('loginTabBtn').classList.toggle('active', which === 'login');
-  document.getElementById('registerTabBtn').classList.toggle('active', which === 'register');
+  if (loginForm) loginForm.classList.toggle('hidden', which !== 'login');
+  if (registerForm) registerForm.classList.toggle('hidden', which !== 'register');
+  if (forgotForm) forgotForm.classList.toggle('hidden', which !== 'forgot');
+
+  if (loginTabBtn) loginTabBtn.classList.toggle('active', which === 'login');
+  if (registerTabBtn) registerTabBtn.classList.toggle('active', which === 'register');
 }
 
-document.getElementById('loginTabBtn').addEventListener('click', () => showGateForm('login'));
-document.getElementById('registerTabBtn').addEventListener('click', () => showGateForm('register'));
-document.getElementById('openForgotBtn').addEventListener('click', () => showGateForm('forgot'));
-document.getElementById('backToLoginBtn').addEventListener('click', () => showGateForm('login'));
+document.getElementById('loginTabBtn')?.addEventListener('click', () => showGateForm('login'));
+document.getElementById('registerTabBtn')?.addEventListener('click', () => showGateForm('register'));
+document.getElementById('openForgotBtn')?.addEventListener('click', () => showGateForm('forgot'));
+document.getElementById('backToLoginBtn')?.addEventListener('click', () => showGateForm('login'));
 
-document.getElementById('sendCodeBtn').addEventListener('click', () => {
+document.getElementById('sendCodeBtn')?.addEventListener('click', () => {
   generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
   const banner = document.getElementById('demoCodeBanner');
-  banner.textContent = `Verification Code: ${generatedCode}`;
-  banner.classList.remove('hidden');
+  if (banner) {
+    banner.textContent = `Verification Code: ${generatedCode}`;
+    banner.classList.remove('hidden');
+  }
 });
 
-document.getElementById('sendForgotCodeBtn').addEventListener('click', () => {
+document.getElementById('sendForgotCodeBtn')?.addEventListener('click', () => {
   forgotResetCode = Math.floor(100000 + Math.random() * 900000).toString();
   const banner = document.getElementById('forgotCodeBanner');
-  banner.textContent = `Reset Verification Code: ${forgotResetCode}`;
-  banner.classList.remove('hidden');
+  if (banner) {
+    banner.textContent = `Reset Verification Code: ${forgotResetCode}`;
+    banner.classList.remove('hidden');
+  }
 });
 
-document.getElementById('registerForm').addEventListener('submit', (e) => {
+document.getElementById('registerForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const name = document.getElementById('regName').value.trim();
   const email = document.getElementById('regEmail').value.trim().toLowerCase();
@@ -76,13 +87,13 @@ document.getElementById('registerForm').addEventListener('submit', (e) => {
   const msg = document.getElementById('regMsg');
 
   if (!generatedCode || code !== generatedCode) {
-    msg.textContent = 'Please click "Get Code" and enter the 6-digit code.';
+    if (msg) msg.textContent = 'Please click "Get Code" and enter the 6-digit code.';
     return;
   }
 
   const users = JSON.parse(localStorage.getItem('cs_users')) || [];
   if (users.find(u => u.email === email)) {
-    msg.textContent = 'An account with this email already exists.';
+    if (msg) msg.textContent = 'An account with this email already exists.';
     return;
   }
 
@@ -94,7 +105,7 @@ document.getElementById('registerForm').addEventListener('submit', (e) => {
   checkAuthState();
 });
 
-document.getElementById('loginForm').addEventListener('submit', (e) => {
+document.getElementById('loginForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const email = document.getElementById('loginEmail').value.trim().toLowerCase();
   const password = document.getElementById('loginPassword').value;
@@ -103,7 +114,7 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
   const users = JSON.parse(localStorage.getItem('cs_users')) || [];
   const found = users.find(u => u.email === email && u.password === password);
   if (!found) {
-    msg.textContent = 'Invalid email or password (or use Forgot Password / Create Profile).';
+    if (msg) msg.textContent = 'Invalid email or password (or use Forgot Password / Create Profile).';
     return;
   }
 
@@ -112,7 +123,7 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
   checkAuthState();
 });
 
-document.getElementById('forgotForm').addEventListener('submit', (e) => {
+document.getElementById('forgotForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
   const code = document.getElementById('forgotCode').value.trim();
@@ -120,14 +131,14 @@ document.getElementById('forgotForm').addEventListener('submit', (e) => {
   const msg = document.getElementById('forgotMsg');
 
   if (!forgotResetCode || code !== forgotResetCode) {
-    msg.textContent = 'Please click "Get Code" and enter the 6-digit reset code.';
+    if (msg) msg.textContent = 'Please click "Get Code" and enter the 6-digit reset code.';
     return;
   }
 
   const users = JSON.parse(localStorage.getItem('cs_users')) || [];
   const userIdx = users.findIndex(u => u.email === email);
   if (userIdx === -1) {
-    msg.textContent = 'No account found with that email. Please create a profile first.';
+    if (msg) msg.textContent = 'No account found with that email. Please create a profile first.';
     return;
   }
 
@@ -135,12 +146,12 @@ document.getElementById('forgotForm').addEventListener('submit', (e) => {
   localStorage.setItem('cs_users', JSON.stringify(users));
   currentUser = users[userIdx];
   localStorage.setItem('cs_currentUser', JSON.stringify(currentUser));
-  msg.textContent = '';
+  if (msg) msg.textContent = '';
   showGateForm('login');
   checkAuthState();
 });
 
-document.getElementById('demoQuickLoginBtn').addEventListener('click', () => {
+document.getElementById('demoQuickLoginBtn')?.addEventListener('click', () => {
   const demoUser = { name: 'Dedeepya Reddy', email: 'citizen@cybershield.in', password: 'password123' };
   const users = JSON.parse(localStorage.getItem('cs_users')) || [];
   if (!users.find(u => u.email === demoUser.email)) {
@@ -155,16 +166,19 @@ document.getElementById('demoQuickLoginBtn').addEventListener('click', () => {
 // Change Password Modal
 function openChangePasswordModal() {
   closeProfileMenu();
-  document.getElementById('changePassForm').reset();
-  document.getElementById('changePassMsg').textContent = '';
-  document.getElementById('changePassModal').classList.remove('hidden');
+  const form = document.getElementById('changePassForm');
+  const msg = document.getElementById('changePassMsg');
+  const modal = document.getElementById('changePassModal');
+  if (form) form.reset();
+  if (msg) msg.textContent = '';
+  if (modal) modal.classList.remove('hidden');
 }
 
-document.getElementById('closeChangePassBtn').addEventListener('click', () => {
-  document.getElementById('changePassModal').classList.add('hidden');
+document.getElementById('closeChangePassBtn')?.addEventListener('click', () => {
+  document.getElementById('changePassModal')?.classList.add('hidden');
 });
 
-document.getElementById('changePassForm').addEventListener('submit', (e) => {
+document.getElementById('changePassForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const oldPass = document.getElementById('oldPasswordInput').value;
   const newPass = document.getElementById('newPasswordInput').value;
@@ -174,14 +188,18 @@ document.getElementById('changePassForm').addEventListener('submit', (e) => {
   if (!currentUser) return;
 
   if (currentUser.password && oldPass !== currentUser.password) {
-    msg.style.color = '#dc2626';
-    msg.textContent = 'Current password is incorrect.';
+    if (msg) {
+      msg.style.color = '#dc2626';
+      msg.textContent = 'Current password is incorrect.';
+    }
     return;
   }
 
   if (newPass !== confirmPass) {
-    msg.style.color = '#dc2626';
-    msg.textContent = 'New passwords do not match.';
+    if (msg) {
+      msg.style.color = '#dc2626';
+      msg.textContent = 'New passwords do not match.';
+    }
     return;
   }
 
@@ -195,10 +213,12 @@ document.getElementById('changePassForm').addEventListener('submit', (e) => {
     localStorage.setItem('cs_users', JSON.stringify(users));
   }
 
-  msg.style.color = '#16a34a';
-  msg.textContent = '✅ Password updated successfully!';
+  if (msg) {
+    msg.style.color = '#16a34a';
+    msg.textContent = '✅ Password updated successfully!';
+  }
   setTimeout(() => {
-    document.getElementById('changePassModal').classList.add('hidden');
+    document.getElementById('changePassModal')?.classList.add('hidden');
   }, 1100);
 });
 
@@ -214,13 +234,13 @@ function logout() {
 const profileMenuBtn = document.getElementById('profileMenuBtn');
 const profileDropdown = document.getElementById('profileDropdown');
 
-profileMenuBtn.addEventListener('click', (e) => {
+profileMenuBtn?.addEventListener('click', (e) => {
   e.stopPropagation();
-  profileDropdown.classList.toggle('hidden');
+  profileDropdown?.classList.toggle('hidden');
 });
 
 function closeProfileMenu() {
-  profileDropdown.classList.add('hidden');
+  profileDropdown?.classList.add('hidden');
 }
 
 document.addEventListener('click', () => closeProfileMenu());
@@ -279,202 +299,230 @@ function switchHomeHub(panelId) {
 // --- Update Stats & Profile UI ---
 function updateDashboard() {
   const completedCount = Math.min(8, stats.completedChapters.length);
-  document.getElementById('statModules').textContent = `${completedCount} / 8`;
+  const statModulesEl = document.getElementById('statModules');
+  if (statModulesEl) statModulesEl.textContent = `${completedCount} / 8`;
+
   const badge = document.getElementById('chapterProgressBadge');
   if (badge) badge.textContent = `${completedCount} / 8`;
 
-  document.getElementById('statLinks').textContent = stats.linksChecked;
-  document.getElementById('statQuizzes').textContent = stats.postAssessmentsDone;
+  const statLinksEl = document.getElementById('statLinks');
+  if (statLinksEl) statLinksEl.textContent = stats.linksChecked;
+
+  const statQuizzesEl = document.getElementById('statQuizzes');
+  if (statQuizzesEl) statQuizzesEl.textContent = stats.assessmentsDone;
+
   const totalSolved = stats.scenariosSolved + stats.solvedCases.length;
-  document.getElementById('statScenarios').textContent = totalSolved;
+  const statScenariosEl = document.getElementById('statScenarios');
+  if (statScenariosEl) statScenariosEl.textContent = totalSolved;
 
   const moduleScore = (completedCount / 8) * 65;
   const toolScore = Math.min(35, (totalSolved * 5) + (stats.linksChecked * 3));
   const readiness = Math.min(100, Math.round(moduleScore + toolScore));
-  document.getElementById('statScore').textContent = `${readiness}%`;
+  const statScoreEl = document.getElementById('statScore');
+  if (statScoreEl) statScoreEl.textContent = `${readiness}%`;
 
   const xpEl = document.getElementById('detectiveXp');
   if (xpEl) xpEl.textContent = `${stats.detectiveXp} XP`;
 
   if (currentUser) {
-    document.getElementById('profileInitial').textContent = currentUser.name.charAt(0).toUpperCase();
-    document.getElementById('profileNameLabel').textContent = currentUser.name.split(' ')[0];
-    document.getElementById('dropFullName').textContent = currentUser.name;
-    document.getElementById('dropEmail').textContent = currentUser.email;
-    document.getElementById('welcomeText').textContent = `Welcome back, ${currentUser.name}! Explore Modules 1 to 8 or solve real-life scam cases in the Cyber Detective Game.`;
+    const initialEl = document.getElementById('profileInitial');
+    const nameLabelEl = document.getElementById('profileNameLabel');
+    const dropNameEl = document.getElementById('dropFullName');
+    const dropEmailEl = document.getElementById('dropEmail');
+    const welcomeEl = document.getElementById('welcomeText');
     const fbNameInput = document.getElementById('fbName');
+
+    if (initialEl) initialEl.textContent = currentUser.name.charAt(0).toUpperCase();
+    if (nameLabelEl) nameLabelEl.textContent = currentUser.name.split(' ')[0];
+    if (dropNameEl) dropNameEl.textContent = currentUser.name;
+    if (dropEmailEl) dropEmailEl.textContent = currentUser.email;
+    if (welcomeEl) welcomeEl.textContent = `Welcome back, ${currentUser.name}! Explore Modules 1 to 8 or play the animated Cyber Detective scam game.`;
     if (fbNameInput && !fbNameInput.value) fbNameInput.value = currentUser.name;
   }
 }
 
 // =========================================================
-// REAL-LIFE CYBER DETECTIVE INVESTIGATION GAME (3 MULTI-STEP CASES)
+// ANIMATED REAL-LIFE CYBER DETECTIVE INVESTIGATION GAME (4 SCENARIOS)
 // =========================================================
 const detectiveCases = [
   {
-    id: 'case_upi',
-    code: 'CASE #01 • LIVE FINANCIAL FRAUD',
-    title: 'The Midnight UPI "Wrong Transfer" Trap',
-    victim: 'Rohan Sharma (College Student, Bengaluru)',
+    id: 'case_rohan_deepfake',
+    code: 'CASE #01 • AI DEEPFAKE VIDEO CALL',
+    title: 'Rohan’s Evening Walk & Urgent "Father" Video Call',
+    victim: 'Rohan (2nd Year Engineering Student)',
     steps: [
       {
-        evidenceHeader: '📱 Incoming Call + WhatsApp Message at 10:42 PM',
-        evidenceText: 'Caller (+91-70XXX-44120): "Bhaiya please help! My mother is in ICU and I accidentally sent ₹8,500 to your Google Pay instead of the hospital! Please approve the ₹8,500 refund request I just sent on your UPI app right now!"',
+        sceneLocation: '🌆 MG Road Footpath • 08:15 PM',
+        walkerEmoji: '🚶‍♂️',
+        walkerName: 'Rohan (Walking)',
+        callerAvatar: '🧔',
+        callerTitle: 'Incoming Video Call: +91-93XXX-81209',
+        callerSub: 'Video shows a man looking like Rohan’s Father in a hospital hallway',
+        evidenceHeader: '📹 Live Video Call Transcript (Audio Slightly Glitchy)',
+        evidenceText: 'Rohan was walking home when an unknown number started a WhatsApp video call. On screen, a man who looks and sounds just like his father whispers: "Rohan, my phone fell and broke—I am borrowing a doctor’s phone! I met with a minor accident and need ₹18,000 transferred immediately to UPI ID doctor.care@ybl before they start treatment. Don’t call your mom, she will panic!"',
         clues: [
-          'Caller ID shows a personal 10-digit mobile number, not a bank.',
-          'No official SMS from Rohan’s bank (SBI) shows +₹8,500 credited.',
-          'The popup on Rohan’s UPI app says "PAY ₹8,500 to urgent-care@ybl" and asks for UPI PIN.'
+          'The video call came from an unknown +91 number, not his father’s saved contact.',
+          'Lip movements on the video lag slightly behind the voice (classic real-time AI Deepfake / face-swap filter).',
+          'Caller demands urgent UPI transfer to an unknown personal ID ("doctor.care@ybl") and warns him NOT to call his mother.'
         ],
-        question: 'Detective Move 1: What do you advise Rohan to do right now?',
+        question: 'Rohan stops walking and looks at his phone. What should Rohan do right now?',
         options: [
           {
-            text: 'Enter the 4-digit UPI PIN quickly to return the money.',
-            correct: false,
-            damage: 50,
-            feedback: '🚨 Trap Triggered! Approving a UPI Collect Request with your PIN deducts ₹8,500 from Rohan’s account—no money was ever sent to him!'
-          },
-          {
-            text: 'Decline the UPI request and check Rohan’s actual bank balance inside his official banking app.',
-            correct: true,
-            xp: 50,
-            feedback: '🕵️ Sharp Detective Work! Checking the real bank statement proves ₹0 was ever received—the caller sent a fake collect request.'
-          },
-          {
-            text: 'Send a screenshot of Rohan’s bank passbook to the stranger.',
-            correct: false,
-            damage: 25,
-            feedback: '⚠️ Risky! Never share bank account details or passbook screenshots with unknown callers.'
-          }
-        ]
-      },
-      {
-        evidenceHeader: '📲 Follow-Up SMS from Scammer (10:45 PM)',
-        evidenceText: 'After Rohan declined, the scammer sent an SMS: "Dear Customer, ₹8,500 has been credited to your A/c XX4821. Click http://sbi-refund-verify.xyz to confirm receipt."',
-        clues: [
-          'Sender header is a normal mobile number (+91-70XXX-44120), not VM-SBIINB.',
-          'Domain ends in ".xyz" instead of official "sbi.co.in".'
-        ],
-        question: 'Detective Move 2: How do you close this investigation?',
-        options: [
-          {
-            text: 'Click the .xyz link to verify the SMS.',
-            correct: false,
-            damage: 50,
-            feedback: '🚨 Phishing Lure! That link steals net banking passwords.'
-          },
-          {
-            text: 'Block the number, report the phishing SMS/number on Chakshu / 1930, and keep 2FA enabled.',
-            correct: true,
-            xp: 75,
-            feedback: '🏆 Case Closed! You saved ₹8,500 and logged the fraudster’s number for cybercrime authorities.'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'case_arrest',
-    code: 'CASE #02 • DIGITAL ARREST EXTORTION',
-    title: 'The Seized FedEx Parcel & Fake IPS Video Call',
-    victim: 'Ananya Verma (2nd Year CSE Student, Pune)',
-    steps: [
-      {
-        evidenceHeader: '🎥 Skype Video Call with "Mumbai Crime Branch"',
-        evidenceText: 'Ananya received an automated call saying a FedEx parcel to Taiwan with her Aadhaar contained 5 passports and MDMA drugs. On Skype, a man in a police uniform sits in front of a fake police backdrop: "You are under Digital Arrest. Do not disconnect or tell your parents, or local police will arrest you in 15 minutes!"',
-        clues: [
-          'Real Indian Police / CBI NEVER conduct interrogations or arrests via Skype or WhatsApp video.',
-          'The caller insists on secrecy ("do not tell your parents") to stop anyone from exposing the lie.'
-        ],
-        question: 'Detective Move 1: What is the truth behind this video call?',
-        options: [
-          {
-            text: 'Stay on video call for 3 hours and show Aadhaar/bank balance to prove innocence.',
-            correct: false,
-            damage: 50,
-            feedback: '🚨 Extortion Trap! Staying on the call lets psychological pressure build until they demand money.'
-          },
-          {
-            text: 'Identify it immediately as a scripted "Digital Arrest" scam and disconnect the Skype call.',
-            correct: true,
-            xp: 50,
-            feedback: '🕵️ Spot On! Indian law has no concept of "Digital Arrest" over video calls.'
-          }
-        ]
-      },
-      {
-        evidenceHeader: '📄 Fake "RBI Verification Account" Notice Sent on Chat',
-        evidenceText: 'Before disconnecting, the scammer sent a PDF demanding ₹40,000 be transferred to a "Supreme Court Secret Supervision Account" for 2 hours to clear her Aadhaar.',
-        clues: [
-          'Government agencies and courts NEVER ask citizens to transfer money to "verify" innocence.',
-          'The beneficiary account is a private mule bank account.'
-        ],
-        question: 'Detective Move 2: What is the final step to protect Ananya and others?',
-        options: [
-          {
-            text: 'Transfer ₹10,000 first as a goodwill gesture.',
-            correct: false,
-            damage: 50,
-            feedback: '🚨 Never transfer a single rupee to extortion scammers!'
-          },
-          {
-            text: 'Save screenshots of the Skype ID/PDF, inform family, and report the incident on 1930 / cybercrime.gov.in.',
-            correct: true,
-            xp: 75,
-            feedback: '🏆 Case Closed! Zero money lost, and the scammer’s mule account details are reported.'
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'case_job',
-    code: 'CASE #03 • GOLDEN HOUR RECOVERY',
-    title: 'The Telegram Hotel-Rating Task & 1930 Rescue',
-    victim: 'Karthik Nair (Software Intern, Hyderabad)',
-    steps: [
-      {
-        evidenceHeader: '💬 Telegram Group: "VIP Merchant Task #409"',
-        evidenceText: 'Karthik liked 3 YouTube videos and received ₹300. Next, the "Receptionist" added him to a VIP group: "Deposit ₹15,000 into Merchant Task #409 and withdraw ₹21,500 in 10 minutes!" Karthik transferred ₹15,000 via UPI, and now they demand ₹35,000 more as "GST & Account Unlock Fee".',
-        clues: [
-          'Classic "Pig Butchering / Prepaid Task" scam: small ₹300 payout was bait.',
-          'The transaction happened 25 minutes ago—still inside the 1–2 hour "Golden Hour".',
-          'Karthik has the 12-digit UTR number: 432910884712.'
-        ],
-        question: 'Detective Move 1: Karthik already lost ₹15,000 25 minutes ago. What must he do FIRST?',
-        options: [
-          {
-            text: 'Pay the ₹35,000 "Unlock Fee" so he can withdraw his ₹21,500.',
+            text: 'Transfer ₹18,000 immediately to doctor.care@ybl so his "father" gets treated fast.',
             correct: false,
             damage: 60,
-            feedback: '🚨 Sunk-Cost Trap! Scammers never unlock withdrawals—paying ₹35,000 only increases the loss to ₹50,000.'
+            feedback: '🚨 AI Deepfake Trap! Scammers clone faces and voices from public social media videos to stage fake emergencies. ₹18,000 would be gone forever!'
           },
           {
-            text: 'Stop paying immediately and dial 1930 right now with the 12-digit UTR number (432910884712).',
+            text: 'Disconnect the unknown video call and directly dial his father’s actual saved phone number (or call his mother) to verify.',
             correct: true,
             xp: 60,
-            feedback: '🕵️ Critical Save! Calling 1930 within 25 minutes triggers an immediate bank lien freeze on the fraudster’s account!'
+            feedback: '🕵️ Brilliant Detective Instinct! Calling his father’s real number reveals his father is safely sitting at home having dinner—the video call was an AI deepfake!'
+          },
+          {
+            text: 'Share his ATM card number and OTP on the video call so the "hospital" can deduct the fee.',
+            correct: false,
+            damage: 80,
+            feedback: '🚨 Never share card details or OTPs on any call!'
           }
         ]
       },
       {
-        evidenceHeader: '🏛️ Official Evidence Filing',
-        evidenceText: '1930 officers placed a hold on ₹15,000 in the beneficiary bank account and generated an Acknowledgement Number.',
+        sceneLocation: '🏠 Safe at Home • 08:22 PM',
+        walkerEmoji: '🧑🏽‍💻',
+        walkerName: 'Rohan (Reporting)',
+        callerAvatar: '🚫',
+        callerTitle: 'Number Blocked: +91-93XXX-81209',
+        callerSub: 'Preserving call log & UPI ID evidence',
+        evidenceHeader: '📲 Follow-Up Action',
+        evidenceText: 'The scammers tried calling again from another number and sent a threatening voice note.',
         clues: [
-          'An official online complaint on cybercrime.gov.in is required to complete the recovery process.'
+          'Reporting suspect fraud numbers on Chakshu (sancharsaathi.gov.in) or 1930 helps block scammer SIMs nationwide.'
         ],
-        question: 'Detective Move 2: Which portal must Karthik submit his screenshots and UTR receipt to?',
+        question: 'Step 2: How should Rohan wrap up and protect his family?',
         options: [
           {
-            text: 'https://cybercrime.gov.in (Official National Cyber Crime Reporting Portal)',
+            text: 'Set a secret family "Safe Word" for real emergencies, lock social media photos to Private, and report the number on Chakshu / 1930.',
             correct: true,
-            xp: 75,
-            feedback: '🏆 Case Closed! By acting inside the Golden Hour with the 12-digit UTR and filing on cybercrime.gov.in, the funds were frozen in time.'
+            xp: 70,
+            feedback: '🏆 Case 01 Solved! A family safe word defeats AI voice/video clones every single time.'
           },
           {
-            text: 'An Instagram "Cyber Recovery Hacker" page promising instant refunds.',
+            text: 'Post his father’s real phone number publicly online to warn people.',
             correct: false,
-            damage: 40,
-            feedback: '🚨 Secondary Scam! Fake "recovery agents" on social media are scammers themselves.'
+            damage: 25,
+            feedback: '⚠️ Never post private family phone numbers publicly online!'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'case_ananya_police',
+    code: 'CASE #02 • FAKE POLICE VIDEO CALL',
+    title: 'Ananya’s Campus Walk & "Mumbai Cyber Police" Call',
+    victim: 'Ananya (CSE Student, Bengaluru)',
+    steps: [
+      {
+        sceneLocation: '🌳 College Hostel Lane • 04:40 PM',
+        walkerEmoji: '🚶‍♀️',
+        walkerName: 'Ananya (Walking)',
+        callerAvatar: '👮‍♂️',
+        callerTitle: 'Incoming Video Call: "IPS Vikram Rathore"',
+        callerSub: 'Caller wears a khaki police uniform with fake station backdrop',
+        evidenceHeader: '🎥 Live Video Call Threat',
+        evidenceText: 'While walking back from class, Ananya receives a call claiming a FedEx parcel in her name contained illegal passports. The caller switches to video in a police uniform: "You are under Digital Arrest! Stay on this video call and transfer ₹35,000 to our RBI Verification Account within 10 minutes or a police jeep will arrest you at your hostel gate!"',
+        clues: [
+          'Indian Police and CBI NEVER conduct arrests or interrogations via WhatsApp or Skype video calls.',
+          'Government agencies NEVER ask citizens to transfer money to "verify" bank accounts or clear criminal charges.'
+        ],
+        question: 'Ananya freezes on the sidewalk in panic. What is the right move?',
+        options: [
+          {
+            text: 'Stay on the video call and transfer ₹35,000 from her savings to avoid arrest.',
+            correct: false,
+            damage: 65,
+            feedback: '🚨 Digital Arrest Scam! There is no such thing as "Digital Arrest" in Indian law—the police backdrop is a fake studio.'
+          },
+          {
+            text: 'Immediately hang up the video call, walk to her hostel/parents, and dial 1930 to report the extortion attempt.',
+            correct: true,
+            xp: 65,
+            feedback: '🕵️ Spot On! Hanging up breaks the scammer’s psychological control immediately.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'case_karthik_upi',
+    code: 'CASE #03 • QR CODE & COLLECT TRAP',
+    title: 'Karthik at the Metro Station & "Wrong UPI Transfer"',
+    victim: 'Karthik (Intern, Hyderabad)',
+    steps: [
+      {
+        sceneLocation: '🚇 Metro Station Exit • 06:55 PM',
+        walkerEmoji: '🚶',
+        walkerName: 'Karthik (Walking)',
+        callerAvatar: '📲',
+        callerTitle: 'SMS + Call: +91-78XXX-11904',
+        callerSub: 'UPI App Popup: "PAY ₹6,000 to medical-help@oksbi"',
+        evidenceHeader: '💬 Urgent Call + UPI Collect Request',
+        evidenceText: 'Walking out of the metro station, Karthik gets a frantic call: "Sir, I sent ₹6,000 to your number by mistake! I just sent a refund button on your GPay—please enter your UPI PIN so the ₹6,000 comes back to me!"',
+        clues: [
+          'Karthik’s own bank app shows ₹0 received.',
+          'Entering a UPI PIN ONLY sends money out of your account—it is NEVER required to receive money.'
+        ],
+        question: 'What should Karthik tap on his UPI screen?',
+        options: [
+          {
+            text: 'Tap "Decline / Block" on the UPI request—no money was ever credited to his bank.',
+            correct: true,
+            xp: 60,
+            feedback: '🏆 Case 03 Solved! Karthik blocked the collect request and kept his ₹6,000 safe.'
+          },
+          {
+            text: 'Enter his UPI PIN to "accept" the incoming money.',
+            correct: false,
+            damage: 60,
+            feedback: '🚨 Trap Triggered! Entering your UPI PIN always deducts money from your bank.'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'case_priya_goldenhour',
+    code: 'CASE #04 • 1930 GOLDEN HOUR RESCUE',
+    title: 'Priya’s Fake Electricity SMS & 30-Minute Rescue',
+    victim: 'Priya (Final Year Student, Chennai)',
+    steps: [
+      {
+        sceneLocation: '🏪 Local Market Street • 09:10 PM',
+        walkerEmoji: '🏃‍♀️',
+        walkerName: 'Priya (Rushing)',
+        callerAvatar: '⚡',
+        callerTitle: 'SMS Alert: "Power Cut Tonight at 9:30 PM"',
+        callerSub: 'Clicked link & lost ₹12,000 via UPI 20 minutes ago',
+        evidenceHeader: '🧾 Post-Fraud Emergency Window (20 Mins Elapsed)',
+        evidenceText: 'Priya accidentally entered her details on a fake electricity bill link 20 minutes ago and ₹12,000 was debited (UTR: 429105837412). She is still within the 1–2 hour "Golden Hour"!',
+        clues: [
+          'Transaction occurred only 20 minutes ago—funds can still be frozen in the scammer’s bank account.',
+          'Priya has the 12-digit UTR number (429105837412).'
+        ],
+        question: 'What is the fastest way to freeze that ₹12,000 before the scammer withdraws it?',
+        options: [
+          {
+            text: 'Dial 1930 immediately with the 12-digit UTR number and file a complaint on https://cybercrime.gov.in.',
+            correct: true,
+            xp: 75,
+            feedback: '🏆 Case 04 Solved! Calling 1930 within 20 minutes placed an immediate bank lien hold on the ₹12,000!'
+          },
+          {
+            text: 'Wait 3 days to see if the electricity board refunds it automatically.',
+            correct: false,
+            damage: 60,
+            feedback: '🚨 Waiting allows scammers to empty the mule bank account within hours!'
           }
         ]
       }
@@ -496,7 +544,7 @@ function renderDetectiveGame() {
     const isSolved = stats.solvedCases.includes(c.id);
     return `
       <button type="button" class="case-tab-btn ${idx === activeCaseIdx ? 'active' : ''}" onclick="selectDetectiveCase(${idx})">
-        ${isSolved ? '✅' : '🕵️'} Case 0${idx + 1}: ${c.title.split(' ').slice(0, 3).join(' ')}...
+        ${isSolved ? '✅' : '🕵️'} Case 0${idx + 1}: ${c.victim.split(' ')[0]}
       </button>
     `;
   }).join('');
@@ -511,9 +559,9 @@ function renderDetectiveGame() {
   if (currentHp <= 0) {
     board.innerHTML = `
       <div class="result-box danger">
-        <h4>💥 Investigation Failed — Citizen Safety HP Reached 0%</h4>
-        <p style="margin:0.5rem 0;">The scammer successfully tricked the victim in <strong>${curCase.title}</strong>. Re-examine the clues and try again!</p>
-        <button type="button" class="btn-primary" style="margin-top:0.75rem;" onclick="selectDetectiveCase(${activeCaseIdx})">🔄 Restart Case 0${activeCaseIdx + 1}</button>
+        <h4>💥 Investigation Failed — Safety HP Reached 0%</h4>
+        <p style="margin:0.5rem 0;">The scammer successfully tricked <strong>${curCase.victim}</strong>. Replay the scene and inspect the forensic clues!</p>
+        <button type="button" class="btn-primary" style="margin-top:0.75rem;" onclick="selectDetectiveCase(${activeCaseIdx})">🔄 Replay Case 0${activeCaseIdx + 1}</button>
       </div>
     `;
     return;
@@ -528,10 +576,10 @@ function renderDetectiveGame() {
     board.innerHTML = `
       <div class="result-box safe">
         <h4>🏆 Case Solved: ${curCase.title}</h4>
-        <p style="margin:0.5rem 0;">Outstanding detective work! You protected <strong>${curCase.victim}</strong> with <strong>${currentHp}% Safety HP</strong> remaining.</p>
+        <p style="margin:0.5rem 0;">Great job! You protected <strong>${curCase.victim}</strong> with <strong>${currentHp}% Safety HP</strong> remaining.</p>
         <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.85rem;">
-          <button type="button" class="btn-primary" onclick="selectDetectiveCase(${nextCase})">Play Next Case →</button>
-          <button type="button" class="btn-secondary" onclick="selectDetectiveCase(${activeCaseIdx})">Replay Case</button>
+          <button type="button" class="btn-primary" onclick="selectDetectiveCase(${nextCase})">Next Animated Scenario →</button>
+          <button type="button" class="btn-secondary" onclick="selectDetectiveCase(${activeCaseIdx})">Replay Scene</button>
         </div>
       </div>
     `;
@@ -542,10 +590,39 @@ function renderDetectiveGame() {
   board.innerHTML = `
     <div class="case-dossier">
       <div class="dossier-header">
-        <span class="dossier-code">${curCase.code} • Step ${activeStepIdx + 1} of ${curCase.steps.length}</span>
-        <span style="color:#94a3b8;font-size:0.86rem;">Victim: <strong>${curCase.victim}</strong></span>
+        <span class="dossier-code">${curCase.code} • Scene ${activeStepIdx + 1} of ${curCase.steps.length}</span>
+        <span style="color:#94a3b8;font-size:0.86rem;">Character: <strong>${curCase.victim}</strong></span>
       </div>
-      <h4 style="font-size:1.2rem;margin-bottom:0.35rem;">${curCase.title}</h4>
+      <h4 style="font-size:1.2rem;margin-bottom:0.75rem;">${curCase.title}</h4>
+
+      <!-- Animated Walking Street + Incoming Call/SMS Stage -->
+      <div class="scene-stage">
+        <div class="scene-sky-badges">
+          <span>${step.sceneLocation}</span>
+          <span>🎬 Live Scenario Replay</span>
+        </div>
+
+        <div class="street-track">
+          <div class="street-lamps">
+            <span>🏮</span><span>🏢</span><span>🌳</span><span>🏮</span>
+          </div>
+          <div class="walker-actor">
+            <div class="walker-sprite">${step.walkerEmoji}</div>
+            <span class="walker-name-tag">${step.walkerName}</span>
+          </div>
+        </div>
+
+        <div class="incoming-alert-bubble">
+          <div class="call-screen-header">
+            <div class="caller-avatar-ring">${step.callerAvatar}</div>
+            <div>
+              <span class="live-badge">INCOMING ALERT</span>
+              <div style="font-weight:700;font-size:0.9rem;color:#f8fafc;margin-top:0.15rem;">${step.callerTitle}</div>
+              <div style="font-size:0.78rem;color:#fca5a5;">${step.callerSub}</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="chat-evidence-box">
         <div style="color:#fbbf24;font-size:0.84rem;font-weight:700;margin-bottom:0.35rem;">${step.evidenceHeader}</div>
@@ -593,7 +670,7 @@ function chooseDetectiveOption(optIdx) {
     fb.classList.add('safe');
     fb.innerHTML = `
       <p>${chosen.feedback} <strong>(+${chosen.xp || 50} XP)</strong></p>
-      <button type="button" class="btn-primary" style="margin-top:0.75rem;" onclick="advanceDetectiveStep()">Continue Investigation →</button>
+      <button type="button" class="btn-primary" style="margin-top:0.75rem;" onclick="advanceDetectiveStep()">Continue Story →</button>
     `;
   } else {
     currentHp = Math.max(0, currentHp - (chosen.damage || 50));
@@ -607,8 +684,8 @@ function chooseDetectiveOption(optIdx) {
     fb.innerHTML = `
       <p>${chosen.feedback} <strong>(-${chosen.damage || 50}% Safety HP)</strong></p>
       ${currentHp <= 0
-        ? `<button type="button" class="btn-danger" style="margin-top:0.75rem;" onclick="renderDetectiveGame()">View Case Outcome</button>`
-        : `<p style="font-size:0.86rem;margin-top:0.4rem;color:#cbd5e1;">Pick a safer detective response above to continue.</p>`
+        ? `<button type="button" class="btn-danger" style="margin-top:0.75rem;" onclick="renderDetectiveGame()">View Outcome</button>`
+        : `<p style="font-size:0.86rem;margin-top:0.4rem;color:#cbd5e1;">Choose a safer action above to help ${curCase.victim.split(' ')[0]}!</p>`
       }
     `;
   }
@@ -621,7 +698,7 @@ function advanceDetectiveStep() {
 }
 
 // =========================================================
-// MODULES 1 TO 8 (4 Pre-Assessment + 4 Post-Assessment Qs Each)
+// MODULES 1 TO 8 (Module Content + Single Combined 8-Question Assessment)
 // =========================================================
 const learningModules = [
   {
@@ -638,7 +715,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: Never scan a QR code or enter your UPI PIN to receive money.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'If someone wants to send you ₹1,000 via UPI, what do you need to do?',
         options: ['Scan their QR code and enter your UPI PIN', 'Nothing—money arrives directly without entering your PIN', 'Click a WhatsApp refund link'],
@@ -658,9 +735,7 @@ const learningModules = [
         q: 'Where should you check to confirm that a UPI payment has truly arrived?',
         options: ['The buyer’s WhatsApp screenshot', 'Your own bank passbook/SMS or official UPI app history', 'A forwarded SMS from an unknown 10-digit mobile number'],
         answer: 1
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'A buyer sends a QR code asking you to scan it to receive an advance payment. What is happening?',
         options: ['Standard business payment', 'A scam attempt to deduct money from your account', 'Bank verification'],
@@ -678,7 +753,7 @@ const learningModules = [
       },
       {
         q: 'A stranger calls claiming they accidentally sent ₹3,000 to your UPI and sends a link to "return it". What is the safe response?',
-        options: ['Click their link and enter your PIN', 'Check your actual bank balance first; if money truly arrived, ask them to contact their bank or verify independently without using links', 'Share your ATM card CVV'],
+        options: ['Click their link and enter your PIN', 'Check your actual bank balance first; if money truly arrived, verify independently without using links', 'Share your ATM card CVV'],
         answer: 1
       }
     ]
@@ -697,7 +772,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: Never click banking or KYC links inside SMS/WhatsApp—open the official app directly.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'Which of these URLs is the genuine Government of India cybercrime portal?',
         options: ['http://cybercrime-help.xyz', 'https://cybercrime.gov.in', 'https://gov-in-verify.tk'],
@@ -717,9 +792,7 @@ const learningModules = [
         q: 'Why do phishing messages often say "Action required within 2 hours or account will be blocked"?',
         options: ['To create panic so you click without checking the URL carefully', 'Because bank servers delete accounts every 2 hours', 'Legal requirement'],
         answer: 0
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'In the URL "https://hdfc-bank.update-kyc.top/login", who actually owns the website?',
         options: ['HDFC Bank', 'update-kyc.top', 'Reserve Bank of India'],
@@ -756,7 +829,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: Disconnect the video call immediately, block the number, and report on 1930.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'Can Indian Police or CBI place you under "Digital Arrest" over a Skype or WhatsApp video call?',
         options: ['Yes, for parcel cases', 'No—Indian law enforcement never conducts arrests or collects money via video call', 'Only on weekends'],
@@ -776,9 +849,7 @@ const learningModules = [
         q: 'If a caller claims a SIM card registered on your Aadhaar is being used for crime, should you transfer money to clear it?',
         options: ['No—it is an extortion script; hang up and verify via official portals like Sanchar Saathi', 'Yes, immediately', 'Only half the amount'],
         answer: 0
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'A caller in a police uniform on WhatsApp video warns you not to tell anyone and demands ₹50,000 to clear a fake courier case. What should you do?',
         options: ['Transfer the money quickly', 'Hang up immediately—it is a Digital Arrest scam—and report it on 1930', 'Share your Aadhaar card on video'],
@@ -815,7 +886,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: Turn on 2FA on your primary email first, because email controls password resets for everything else.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'Why is using the same password across multiple websites risky?',
         options: ['It slows down your browser', 'If one site suffers a data breach, hackers can unlock all your other accounts', 'Websites block repeated passwords'],
@@ -835,9 +906,7 @@ const learningModules = [
         q: 'Is it safe to save passwords inside an unencrypted text file on a shared computer?',
         options: ['No—anyone using that PC can read them; use a trusted password manager instead', 'Yes, always', 'Only on Desktop'],
         answer: 0
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'A friend messages you on WhatsApp asking for a 6-digit code sent to your SMS by mistake. What is happening?',
         options: ['They are trying to hijack your WhatsApp account', 'They are backing up their photos', 'Normal network check'],
@@ -874,7 +943,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: Never install AnyDesk/TeamViewer on instructions from customer care callers.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'Should you install an ".apk" file sent on WhatsApp to view a wedding invite or traffic challan?',
         options: ['Yes, if it looks urgent', 'No—sideloaded APKs can read your SMS OTPs and steal banking credentials', 'Only on Android'],
@@ -894,9 +963,7 @@ const learningModules = [
         q: 'Why is granting "SMS Read Permission" to an unknown utility app dangerous?',
         options: ['It allows the app to silently read your bank OTPs', 'It uses too much screen brightness', 'It deletes your photos'],
         answer: 0
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'Why do scammers ask victims to install AnyDesk during a fake customer support call?',
         options: ['To fix battery drain', 'To mirror the victim’s screen and capture banking logins and OTPs', 'To update Android OS'],
@@ -933,7 +1000,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: Always call your friend on their real phone number before transferring emergency money.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'What is profile cloning on Instagram or Facebook?',
         options: ['Creating a backup account', 'Scammers copying your public photos and name to ask your friends for urgent money', 'Syncing contacts'],
@@ -953,9 +1020,7 @@ const learningModules = [
         q: 'What should you do if you discover a fake account impersonating you?',
         options: ['Report the account for impersonation immediately and alert your friends via status/story', 'Ignore it for months', 'Send them your password'],
         answer: 0
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'Your friend DMs you on Instagram asking for ₹5,000 urgently for a hospital bill via a new UPI ID. What should you do first?',
         options: ['Send the money immediately', 'Call your friend directly on their saved phone number to verify', 'Reply with your bank details'],
@@ -968,7 +1033,7 @@ const learningModules = [
       },
       {
         q: 'A stranger on social media threatens to leak edited/morphed photos unless you pay money ("Sextortion"). What is the right step?',
-        options: ['Do not pay (paying leads to endless demands); preserve screenshots, block them, and report on cybercrime.gov.in / 1930', 'Transfer money immediately', 'Delete all evidence'],
+        options: ['Do not pay; preserve screenshots, block them, and report on cybercrime.gov.in / 1930', 'Transfer money immediately', 'Delete all evidence'],
         answer: 0
       },
       {
@@ -992,7 +1057,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: A real job pays you for your work—it never asks you to deposit your own money to unlock earnings.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'Why do Telegram "work-from-home task" scammers pay ₹150–₹500 at the very beginning?',
         options: ['Because it is a genuine company', 'To build false trust before demanding large "prepaid VIP deposits" they never return', 'Government stipend'],
@@ -1012,9 +1077,7 @@ const learningModules = [
         q: 'What does a fake "dashboard balance" showing ₹85,000 profit on a scam website represent?',
         options: ['Fake numbers controlled by scammers to trick you into paying withdrawal "taxes"', 'Real bank balance', 'RBI-insured funds'],
         answer: 0
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'What is the biggest red flag of an online part-time job offer?',
         options: ['Asking for a resume', 'Asking you to deposit money first to complete "prepaid tasks" or withdraw earnings', 'Conducting an interview'],
@@ -1051,7 +1114,7 @@ const learningModules = [
       ],
       tip: 'Golden Rule: Speed saves money—report on 1930 first before visiting a police station.'
     },
-    preAssessment: [
+    assessment: [
       {
         q: 'What is the most important 12-digit identifier needed when reporting a fraudulent UPI/bank transfer?',
         options: ['Your Wi-Fi MAC address', 'The 12-digit UTR (Unique Transaction Reference) number', 'Your phone serial number'],
@@ -1071,9 +1134,7 @@ const learningModules = [
         q: 'Besides calling 1930, who else should you notify immediately if your card or net banking was compromised?',
         options: ['Your bank’s official customer care to block the compromised card/UPI', 'Random social media pages', 'Nobody'],
         answer: 0
-      }
-    ],
-    postAssessment: [
+      },
       {
         q: 'If someone loses money to a cyber scammer, what should be their very first step?',
         options: ['Wait 3 days to see if the bank refunds it automatically', 'Call 1930 immediately with the 12-digit UTR number and file at cybercrime.gov.in', 'Delete all chat messages'],
@@ -1133,17 +1194,22 @@ function openChapter(moduleId) {
   if (!mod) return;
 
   const reader = document.getElementById('chapterReaderCard');
-  reader.classList.remove('hidden');
-  document.getElementById('readerChapterTag').textContent = `${mod.label} of ${learningModules.length}`;
-  document.getElementById('readerTitle').textContent = `${mod.label}: ${mod.title}`;
-  document.getElementById('readerSubtitle').textContent = mod.summary;
+  if (reader) reader.classList.remove('hidden');
+
+  const tagEl = document.getElementById('readerChapterTag');
+  const titleEl = document.getElementById('readerTitle');
+  const subEl = document.getElementById('readerSubtitle');
+
+  if (tagEl) tagEl.textContent = `${mod.label} of ${learningModules.length}`;
+  if (titleEl) titleEl.textContent = `${mod.label}: ${mod.title}`;
+  if (subEl) subEl.textContent = mod.summary;
 
   switchChapterStep('lesson');
-  reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  reader?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function closeChapterReader() {
-  document.getElementById('chapterReaderCard').classList.add('hidden');
+  document.getElementById('chapterReaderCard')?.classList.add('hidden');
   activeModuleId = null;
 }
 
@@ -1152,9 +1218,8 @@ function switchChapterStep(step) {
   modQuizIdx = 0;
   modQuizScore = 0;
 
-  document.getElementById('chapTabLesson').classList.toggle('active', step === 'lesson');
-  document.getElementById('chapTabPre').classList.toggle('active', step === 'pre');
-  document.getElementById('chapTabPost').classList.toggle('active', step === 'post');
+  document.getElementById('chapTabLesson')?.classList.toggle('active', step === 'lesson');
+  document.getElementById('chapTabAssessment')?.classList.toggle('active', step === 'assessment');
 
   renderModuleStep();
 }
@@ -1172,43 +1237,35 @@ function renderModuleStep() {
           ${mod.lesson.points.map(pt => `<li>${pt}</li>`).join('')}
         </ul>
         <div class="lesson-tip-box">🛡️ <strong>${mod.lesson.tip}</strong></div>
-        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-          <button type="button" class="btn-secondary" onclick="switchChapterStep('pre')">📝 Take Pre-Assessment (4 Qs)</button>
-          <button type="button" class="btn-primary" onclick="switchChapterStep('post')">✅ Take Post-Assessment (4 Qs) →</button>
-        </div>
+        <button type="button" class="btn-primary" onclick="switchChapterStep('assessment')">📝 Start ${mod.label} Assessment (${mod.assessment.length} Questions) →</button>
       </div>
     `;
     return;
   }
 
-  const isPre = activeModuleStep === 'pre';
-  const questions = isPre ? mod.preAssessment : mod.postAssessment;
-  const stageLabel = isPre ? `${mod.label} — Pre-Assessment` : `${mod.label} — Post-Assessment`;
-
+  const questions = mod.assessment;
   if (modQuizIdx >= questions.length) {
-    const passed = modQuizScore >= 3;
-    if (!isPre && passed) {
+    const passed = modQuizScore >= 6; // Pass with at least 6/8 (75%)
+    if (passed) {
       if (!stats.completedChapters.includes(mod.id)) {
         stats.completedChapters.push(mod.id);
       }
-      stats.postAssessmentsDone++;
+      stats.assessmentsDone++;
       saveStats();
     }
 
     const nextId = mod.id < learningModules.length ? mod.id + 1 : null;
     box.innerHTML = `
-      <div class="result-box ${isPre || passed ? 'safe' : 'warn'}">
-        <h4>${isPre ? '📝 Pre-Assessment Complete!' : (passed ? `🎉 ${mod.label} Post-Assessment Passed!` : `⚠️ ${mod.label} Post-Assessment Score: ${modQuizScore}/${questions.length}`)}</h4>
-        <p style="margin:0.5rem 0;">You scored <strong>${modQuizScore} out of ${questions.length}</strong>${!isPre && !passed ? ' (Score at least 3/4 to mark this module complete).' : '.'}</p>
+      <div class="result-box ${passed ? 'safe' : 'warn'}">
+        <h4>${passed ? `🎉 ${mod.label} Assessment Passed!` : `⚠️ ${mod.label} Assessment Score: ${modQuizScore}/${questions.length}`}</h4>
+        <p style="margin:0.5rem 0;">You scored <strong>${modQuizScore} out of ${questions.length}</strong>${!passed ? ' (Score at least 6/8 to mark this module complete).' : '.'}</p>
         <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.85rem;">
-          ${isPre
-            ? `<button type="button" class="btn-primary" onclick="switchChapterStep('lesson')">📖 Read ${mod.label} Content →</button>`
-            : (passed
-              ? (nextId
-                ? `<button type="button" class="btn-primary" onclick="openChapter(${nextId})">Open Module ${nextId} →</button>`
-                : `<button type="button" class="btn-primary" onclick="switchSection('dashboard')">All 8 Modules Completed! View Dashboard →</button>`)
-              : `<button type="button" class="btn-secondary" onclick="switchChapterStep('lesson')">← Review Module Content</button>
-                 <button type="button" class="btn-primary" onclick="switchChapterStep('post')">Retry Post-Assessment</button>`)
+          ${passed
+            ? (nextId
+              ? `<button type="button" class="btn-primary" onclick="openChapter(${nextId})">Open Module ${nextId} →</button>`
+              : `<button type="button" class="btn-primary" onclick="switchSection('dashboard')">All 8 Modules Completed! View Dashboard →</button>`)
+            : `<button type="button" class="btn-secondary" onclick="switchChapterStep('lesson')">← Review Module Content</button>
+               <button type="button" class="btn-primary" onclick="switchChapterStep('assessment')">Retry Assessment</button>`
           }
         </div>
       </div>
@@ -1218,7 +1275,7 @@ function renderModuleStep() {
 
   const qObj = questions[modQuizIdx];
   box.innerHTML = `
-    <div style="color:#38bdf8;font-size:0.88rem;font-weight:600;margin-bottom:0.35rem;">${stageLabel} (Question ${modQuizIdx + 1} of ${questions.length})</div>
+    <div style="color:#38bdf8;font-size:0.88rem;font-weight:600;margin-bottom:0.35rem;">${mod.label} — Assessment (Question ${modQuizIdx + 1} of ${questions.length})</div>
     <p style="margin-bottom:0.75rem;font-size:1.05rem;"><strong>${qObj.q}</strong></p>
     ${qObj.options.map((opt, idx) => `<button type="button" class="option-btn" onclick="answerModuleQuestion(${idx})">${opt}</button>`).join('')}
   `;
@@ -1226,8 +1283,8 @@ function renderModuleStep() {
 
 function answerModuleQuestion(choice) {
   const mod = learningModules.find(m => m.id === activeModuleId);
-  const questions = activeModuleStep === 'pre' ? mod.preAssessment : mod.postAssessment;
-  if (choice === questions[modQuizIdx].answer) {
+  if (!mod) return;
+  if (choice === mod.assessment[modQuizIdx].answer) {
     modQuizScore++;
   }
   modQuizIdx++;
@@ -1327,7 +1384,7 @@ function renderRecentFeedback() {
   `).join('');
 }
 
-document.getElementById('feedbackForm').addEventListener('submit', (e) => {
+document.getElementById('feedbackForm')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const name = document.getElementById('fbName').value.trim();
   const email = document.getElementById('fbEmail').value.trim();
@@ -1340,10 +1397,15 @@ document.getElementById('feedbackForm').addEventListener('submit', (e) => {
   localStorage.setItem('cs_feedback', JSON.stringify(allFeedback));
 
   const statusEl = document.getElementById('fbStatus');
-  statusEl.textContent = `✅ Thank you, ${name}! Your "${category}" submission has been recorded.`;
-  statusEl.classList.remove('hidden');
-  document.getElementById('feedbackForm').reset();
-  if (currentUser) document.getElementById('fbName').value = currentUser.name;
+  if (statusEl) {
+    statusEl.textContent = `✅ Thank you, ${name}! Your "${category}" submission has been recorded.`;
+    statusEl.classList.remove('hidden');
+  }
+  document.getElementById('feedbackForm')?.reset();
+  if (currentUser) {
+    const fbNameInput = document.getElementById('fbName');
+    if (fbNameInput) fbNameInput.value = currentUser.name;
+  }
   renderRecentFeedback();
 });
 
@@ -1351,18 +1413,20 @@ document.getElementById('feedbackForm').addEventListener('submit', (e) => {
 function copyHelpline() {
   navigator.clipboard.writeText('1930');
   const notice = document.getElementById('copyNotice');
-  notice.classList.remove('hidden');
-  setTimeout(() => notice.classList.add('hidden'), 3000);
+  if (notice) {
+    notice.classList.remove('hidden');
+    setTimeout(() => notice.classList.add('hidden'), 3000);
+  }
 }
 
 function toggleChecklist() {
-  document.getElementById('victimPrepBox').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('victimPrepBox')?.scrollIntoView({ behavior: 'smooth' });
 }
 
 // --- Tool 1: Suspicious Link Checker + Example URLs ---
 function analyzeUrl(rawUrl) {
   const resultBox = document.getElementById('urlResult');
-  if (!rawUrl) return;
+  if (!rawUrl || !resultBox) return;
 
   let riskScore = 0;
   const flags = [];
@@ -1405,12 +1469,14 @@ function analyzeUrl(rawUrl) {
   saveStats();
 }
 
-document.getElementById('checkUrlBtn').addEventListener('click', () => {
-  analyzeUrl(document.getElementById('urlInput').value.trim());
+document.getElementById('checkUrlBtn')?.addEventListener('click', () => {
+  const input = document.getElementById('urlInput');
+  if (input) analyzeUrl(input.value.trim());
 });
 
 function testExampleUrl(sampleUrl) {
-  document.getElementById('urlInput').value = sampleUrl;
+  const input = document.getElementById('urlInput');
+  if (input) input.value = sampleUrl;
   analyzeUrl(sampleUrl);
 }
 
@@ -1438,6 +1504,7 @@ let scenIdx = 0;
 
 function renderScenario() {
   const container = document.getElementById('scenarioContainer');
+  if (!container) return;
   const s = scenarios[scenIdx % scenarios.length];
   container.innerHTML = `<h4>${s.title}</h4><p style="margin:0.75rem 0;">${s.text}</p>` +
     s.options.map((o, i) => `<button class="option-btn" onclick="chooseScenario(${i})">${o.text}</button>`).join('') +
@@ -1448,6 +1515,7 @@ function chooseScenario(i) {
   const s = scenarios[scenIdx % scenarios.length];
   const chosen = s.options[i];
   const fb = document.getElementById('scenFeedback');
+  if (!fb) return;
   fb.classList.remove('hidden', 'safe', 'danger');
   fb.classList.add(chosen.safe ? 'safe' : 'danger');
   fb.innerHTML = `<p>${chosen.feedback}</p><button class="btn-secondary" style="margin-top:0.75rem;" onclick="nextScenario()">Next Scenario</button>`;
@@ -1462,7 +1530,7 @@ function nextScenario() {
   renderScenario();
 }
 
-// --- Tool 3: Expanded Fake Payment Screenshot Quiz ---
+// --- Tool 3: Fake Payment Screenshot Quiz ---
 const paymentCases = [
   {
     app: 'PayQuick UPI',
@@ -1520,6 +1588,7 @@ let payIdx = 0;
 
 function renderPaymentQuiz() {
   const container = document.getElementById('paymentContainer');
+  if (!container) return;
   const p = paymentCases[payIdx % paymentCases.length];
   container.innerHTML = `
     <div style="text-align:center;color:#94a3b8;font-size:0.88rem;">Receipt ${(payIdx % paymentCases.length) + 1} of ${paymentCases.length}</div>
@@ -1540,6 +1609,7 @@ function renderPaymentQuiz() {
 function checkPayment(userSaidFake) {
   const p = paymentCases[payIdx % paymentCases.length];
   const fb = document.getElementById('payFeedback');
+  if (!fb) return;
   const correct = userSaidFake === p.isFake;
   fb.classList.remove('hidden', 'safe', 'danger');
   fb.classList.add(correct ? 'safe' : 'danger');
@@ -1565,6 +1635,7 @@ let simIdx = 0;
 
 function renderSimulator() {
   const container = document.getElementById('simulatorContainer');
+  if (!container) return;
   const m = simMessages[simIdx % simMessages.length];
   container.innerHTML = `
     <div style="background:#0b1120;padding:1rem;border-radius:8px;border:1px solid #334155;margin-bottom:1rem;">
@@ -1581,6 +1652,7 @@ function renderSimulator() {
 function checkSim(reported) {
   const m = simMessages[simIdx % simMessages.length];
   const fb = document.getElementById('simFeedback');
+  if (!fb) return;
   const correct = reported === m.isPhishing;
   fb.classList.remove('hidden', 'safe', 'danger');
   fb.classList.add(correct ? 'safe' : 'danger');
@@ -1589,7 +1661,7 @@ function checkSim(reported) {
     <button class="btn-secondary" style="margin-top:0.75rem;" onclick="simIdx++;renderSimulator();">Next Message</button>`;
 }
 
-// --- Tool 5: Expanded Privacy & Security Checkup (10 Items) ---
+// --- Tool 5: Security Checkup (10 Items) ---
 const checkupItems = [
   'I use unique passwords for every important email, banking, and social account.',
   'Two-Factor Authentication (2FA) is enabled on my email, WhatsApp, and bank apps.',
@@ -1605,6 +1677,7 @@ const checkupItems = [
 
 function renderCheckup() {
   const list = document.getElementById('checkupList');
+  if (!list) return;
   list.innerHTML = checkupItems.map((item) => `
     <label class="checklist-item">
       <input type="checkbox" class="hygiene-cb" onchange="updateHygiene()" />
@@ -1616,8 +1689,10 @@ function renderCheckup() {
 function updateHygiene() {
   const cbs = document.querySelectorAll('.hygiene-cb');
   const checked = Array.from(cbs).filter(c => c.checked).length;
-  document.getElementById('hygieneCount').textContent = `${checked} / ${cbs.length}`;
-  document.getElementById('hygieneScore').textContent = `${Math.round((checked / cbs.length) * 100)}%`;
+  const countEl = document.getElementById('hygieneCount');
+  const scoreEl = document.getElementById('hygieneScore');
+  if (countEl) countEl.textContent = `${checked} / ${cbs.length}`;
+  if (scoreEl) scoreEl.textContent = `${Math.round((checked / cbs.length) * 100)}%`;
 }
 
 // --- Initialize ---

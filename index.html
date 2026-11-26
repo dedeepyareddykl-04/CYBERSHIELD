@@ -134,7 +134,7 @@
           <div class="hero-inner">
             <span class="pill-tag">24/7 Citizen Cyber Defense & Awareness</span>
             <h1>Stay Protected Online with <span class="highlight">CyberShield</span></h1>
-            <p id="welcomeText">Learn step-by-step across 8 cybersecurity modules, solve real-life cyber detective scam cases, and get instant victim reporting assistance.</p>
+            <p id="welcomeText">Learn step-by-step across 8 cybersecurity modules, play the animated real-life Cyber Detective game, and get instant victim reporting assistance.</p>
             <div class="hero-actions">
               <button class="btn-primary" onclick="switchSection('modules')">📚 Open Modules</button>
               <button class="btn-secondary" onclick="openDashboardTool('detective-game')">🕵️ Play Cyber Detective Game</button>
@@ -150,11 +150,11 @@
           <div class="quick-grid">
             <div class="feature-card" onclick="switchSection('modules')">
               <h3>📚 8 Interactive Modules</h3>
-              <p>Each module includes full lesson content alongside its own Pre-Assessment and Post-Assessment.</p>
+              <p>Each module includes full lesson content alongside a complete 8-question Assessment.</p>
             </div>
             <div class="feature-card" onclick="openDashboardTool('detective-game')">
               <h3>🕵️ Cyber Detective Game</h3>
-              <p>Investigate live scam transcripts, inspect clues, and outsmart fraudsters in real-life cases.</p>
+              <p>Watch live animated street scenes, inspect incoming calls/messages, and outsmart scammers.</p>
             </div>
             <div class="feature-card" onclick="openDashboardTool('link-checker')">
               <h3>🔗 Suspicious Link Checker</h3>
@@ -208,13 +208,13 @@
       </div>
 
       <!-- =========================================================
-           VIEW 2: MODULES (Module 1 to Module 8 -> Content, Pre-Assessment, Post-Assessment)
+           VIEW 2: MODULES (Module 1 to Module 8 -> Module Content + Assessment)
            ========================================================= -->
       <div id="modules" class="view container">
         <div class="dash-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
           <div>
             <h2>📚 CyberShield Modules</h2>
-            <p class="subtitle" style="margin-bottom:0;">Select a module below to view its content, Pre-Assessment, and Post-Assessment.</p>
+            <p class="subtitle" style="margin-bottom:0;">Select a module below to read its content and complete its Assessment.</p>
           </div>
           <div class="module-progress-badge">
             Modules Completed: <strong id="chapterProgressBadge">0 / 8</strong>
@@ -231,10 +231,10 @@
           <h3 id="readerTitle" style="font-size:1.5rem;margin-bottom:0.35rem;"></h3>
           <p id="readerSubtitle" class="subtitle"></p>
 
+          <!-- Unified Tabs: Module Content | Assessment -->
           <div class="stage-tabs">
             <button type="button" class="stage-btn active" id="chapTabLesson" onclick="switchChapterStep('lesson')">📖 Module Content</button>
-            <button type="button" class="stage-btn" id="chapTabPre" onclick="switchChapterStep('pre')">📝 Pre-Assessment</button>
-            <button type="button" class="stage-btn" id="chapTabPost" onclick="switchChapterStep('post')">✅ Post-Assessment</button>
+            <button type="button" class="stage-btn" id="chapTabAssessment" onclick="switchChapterStep('assessment')">📝 Assessment (8 Questions)</button>
           </div>
 
           <div id="chapterStepContent"></div>
@@ -247,7 +247,7 @@
       <div id="dashboard" class="view container">
         <div class="dash-header">
           <h2>📊 CyberShield Security Tools & Detective Game Dashboard</h2>
-          <p class="subtitle">Track your readiness score, completed modules, and play the interactive Cyber Detective scam investigation game.</p>
+          <p class="subtitle">Track your readiness score, completed modules, and play the animated Cyber Detective scam investigation game.</p>
         </div>
 
         <div class="stats-grid">
@@ -264,7 +264,7 @@
             <p class="stat-value" id="statLinks">0</p>
           </div>
           <div class="stat-card">
-            <h3>Post-Assessments</h3>
+            <h3>Assessments Done</h3>
             <p class="stat-value" id="statQuizzes">0</p>
           </div>
           <div class="stat-card">
@@ -273,7 +273,7 @@
           </div>
         </div>
 
-        <!-- Tool Switcher Pills (Including New Detective Game Option) -->
+        <!-- Tool Switcher Pills -->
         <div class="tool-tabs">
           <button class="tool-btn" onclick="switchSection('modules')">📚 Modules (1 – 8)</button>
           <button class="tool-btn active" data-tool="detective-game">🕵️ Detective Game</button>
@@ -284,23 +284,20 @@
           <button class="tool-btn" data-tool="checkup">🔒 Security Checkup</button>
         </div>
 
-        <!-- NEW: Real-Life Cyber Detective Scam Investigation Game -->
+        <!-- Animated Real-Life Cyber Detective Scam Investigation Game -->
         <div id="detective-game" class="tool-panel active card">
           <div class="detective-top-header">
             <div>
-              <h3>🕵️ Cyber Detective: Real-Life Scam Investigation</h3>
-              <p class="subtitle" style="margin-bottom:0;">Step into the shoes of a cybercrime investigator. Inspect live messages, unlock hidden clues, and make the right call before the scammer drains the account!</p>
+              <h3>🕵️ Cyber Detective: Real-Life Animated Scam Game</h3>
+              <p class="subtitle" style="margin-bottom:0;">Watch real-life street scenarios unfold, inspect incoming video calls & SMS alerts, and choose the right action to protect each victim!</p>
             </div>
             <div class="detective-hud">
               <div class="hud-pill">🛡️ Safety HP: <strong id="detectiveHp">100%</strong></div>
-              <div class="hud-pill">⭐ Detective XP: <strong id="detectiveXp">0</strong></div>
+              <div class="hud-pill">⭐ Detective XP: <strong id="detectiveXp">0 XP</strong></div>
             </div>
           </div>
 
-          <!-- Case Selector Pills -->
           <div class="case-selector-row" id="detectiveCaseTabs"></div>
-
-          <!-- Active Investigation Board -->
           <div id="detectiveBoard"></div>
         </div>
 
@@ -345,7 +342,7 @@
           <div id="simulatorContainer"></div>
         </div>
 
-        <!-- Tool 5: Expanded Privacy & Security Checkup -->
+        <!-- Tool 5: Security Checkup -->
         <div id="checkup" class="tool-panel card">
           <h3>🔒 Personal Security & Privacy Hygiene Checkup</h3>
           <p class="subtitle">Tick all the security practices you actively follow to calculate your protection score.</p>
