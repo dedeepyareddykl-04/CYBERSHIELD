@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield — Digital Safety & Victim Support</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- =========================================================
+       STEP 1: LOGIN-FIRST GATE (Soft Pastel "Baby" Theme)
+       ========================================================= -->
+  <div id="loginGate" class="login-gate">
+    <div class="modal-content baby-card">
+      <div class="baby-badge">🛡️ CyberShield Citizen Portal</div>
+
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="loginTabBtn">Login</button>
+        <button class="tab-btn" id="registerTabBtn">Create Profile</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <h2>Welcome to CyberShield</h2>
+        <p class="baby-sub">Please sign in to access your Modules, Dashboard, and Victim Reporting tools.</p>
+        <input type="email" id="loginEmail" placeholder="Email Address" required />
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <button type="submit" class="btn-baby-primary">Login to CyberShield</button>
+        <div class="auth-extra-row">
+          <button type="button" class="link-baby-btn" id="openForgotBtn">Forgot Password?</button>
+          <button type="button" class="link-baby-btn" id="demoQuickLoginBtn">⚡ Instant Demo Login</button>
+        </div>
+        <p class="form-msg" id="loginMsg"></p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden">
+        <h2>Create Your Profile</h2>
+        <p class="baby-sub">Quick setup—no sensitive bank details ever asked.</p>
+        <input type="text" id="regName" placeholder="Full Name" required />
+        <input type="email" id="regEmail" placeholder="Email Address" required />
+        <input type="password" id="regPassword" placeholder="Create Password (min 6 chars)" minlength="6" required />
+        <div class="verify-row">
+          <input type="text" id="regCode" placeholder="6-digit Code" required />
+          <button type="button" class="btn-baby-sec" id="sendCodeBtn">Get Code</button>
+        </div>
+        <p class="demo-code-banner hidden" id="demoCodeBanner"></p>
+        <button type="submit" class="btn-baby-primary">Create Profile & Enter</button>
+        <p class="form-msg" id="regMsg"></p>
+      </form>
+
+      <!-- Forgot Password Reset Form (On Login Gate) -->
+      <form id="forgotForm" class="auth-form hidden">
+        <h2>Reset Password</h2>
+        <p class="baby-sub">Verify your registered email to set a new password.</p>
+        <input type="email" id="forgotEmail" placeholder="Registered Email Address" required />
+        <div class="verify-row">
+          <input type="text" id="forgotCode" placeholder="6-digit Code" required />
+          <button type="button" class="btn-baby-sec" id="sendForgotCodeBtn">Get Code</button>
+        </div>
+        <p class="demo-code-banner hidden" id="forgotCodeBanner"></p>
+        <input type="password" id="forgotNewPassword" placeholder="New Password (min 6 chars)" minlength="6" required />
+        <button type="submit" class="btn-baby-primary">Update Password & Login</button>
+        <button type="button" class="link-baby-btn" id="backToLoginBtn">← Back to Login</button>
+        <p class="form-msg" id="forgotMsg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CHANGE PASSWORD MODAL (From Profile Dropdown)
+       ========================================================= -->
+  <div id="changePassModal" class="modal hidden">
+    <div class="modal-content baby-card">
+      <button type="button" class="close-modal" id="closeChangePassBtn">&times;</button>
+      <div class="baby-badge">🔑 Account Security</div>
+      <form id="changePassForm" class="auth-form">
+        <h2>Change Password</h2>
+        <p class="baby-sub">Update your CyberShield account password.</p>
+        <input type="password" id="oldPasswordInput" placeholder="Current Password" required />
+        <input type="password" id="newPasswordInput" placeholder="New Password (min 6 chars)" minlength="6" required />
+        <input type="password" id="confirmNewPasswordInput" placeholder="Confirm New Password" minlength="6" required />
+        <button type="submit" class="btn-baby-primary">Save New Password</button>
+        <p class="form-msg" id="changePassMsg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MAIN APP (Shown After Login)
+       ========================================================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="nav-brand" onclick="switchSection('home')">
+        <span class="shield-icon">🛡️</span>
+        <span>CyberShield</span>
+      </div>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-section="home" onclick="switchSection('home')">Home</button>
+        <button class="nav-btn" data-section="modules" onclick="switchSection('modules')">📚 Modules</button>
+        <button class="nav-btn" data-section="dashboard" onclick="switchSection('dashboard')">Dashboard</button>
+        <button class="nav-btn alert-nav" data-section="report-crime" onclick="switchSection('report-crime')">🚨 Report Crime</button>
+        <button class="nav-btn" data-section="feedback" onclick="switchSection('feedback')">Feedback</button>
+      </nav>
+
+      <!-- Far Right Corner Profile -->
+      <div class="nav-profile" id="navProfile">
+        <button class="profile-pill" id="profileMenuBtn">
+          <span class="avatar-dot" id="profileInitial">U</span>
+          <span id="profileNameLabel">User</span>
+          <span>▾</span>
+        </button>
+        <div class="profile-dropdown hidden" id="profileDropdown">
+          <div class="dropdown-info">
+            <strong id="dropFullName">User Name</strong>
+            <small id="dropEmail">user@example.com</small>
+          </div>
+          <hr />
+          <button class="dropdown-item" onclick="switchSection('dashboard'); closeProfileMenu();">📊 My Progress</button>
+          <button class="dropdown-item" onclick="openChangePasswordModal();">🔑 Change Password</button>
+          <button class="dropdown-item logout-item" onclick="logout()">🚪 Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- =========================================================
+           VIEW 1: SCROLLABLE HOME PAGE
+           ========================================================= -->
+      <div id="home" class="view active">
+        <section class="hero-section">
+          <div class="hero-inner">
+            <span class="pill-tag">24/7 Citizen Cyber Defense & Awareness</span>
+            <h1>Stay Protected Online with <span class="highlight">CyberShield</span></h1>
+            <p id="welcomeText">Learn step-by-step across 8 cybersecurity modules, solve real-life cyber detective scam cases, and get instant victim reporting assistance.</p>
+            <div class="hero-actions">
+              <button class="btn-primary" onclick="switchSection('modules')">📚 Open Modules</button>
+              <button class="btn-secondary" onclick="openDashboardTool('detective-game')">🕵️ Play Cyber Detective Game</button>
+              <button class="btn-danger" onclick="switchSection('report-crime')">🚨 Victim? Report Crime Now</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Scrollable Feature Overview -->
+        <section class="home-block container">
+          <h2 class="section-heading">What You Can Do on CyberShield</h2>
+          <p class="section-sub">Interactive modules, detective games, and tools built to help everyday users detect online fraud before losing money.</p>
+          <div class="quick-grid">
+            <div class="feature-card" onclick="switchSection('modules')">
+              <h3>📚 8 Interactive Modules</h3>
+              <p>Each module includes full lesson content alongside its own Pre-Assessment and Post-Assessment.</p>
+            </div>
+            <div class="feature-card" onclick="openDashboardTool('detective-game')">
+              <h3>🕵️ Cyber Detective Game</h3>
+              <p>Investigate live scam transcripts, inspect clues, and outsmart fraudsters in real-life cases.</p>
+            </div>
+            <div class="feature-card" onclick="openDashboardTool('link-checker')">
+              <h3>🔗 Suspicious Link Checker</h3>
+              <p>Paste any URL or test built-in examples to scan for phishing patterns and fake domains.</p>
+            </div>
+            <div class="feature-card" onclick="switchSection('report-crime')">
+              <h3>🚨 Emergency Victim Desk</h3>
+              <p>Direct 1930 helpline dialer and official government portal filing guide.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive Box-Style Knowledge & Privacy Hub -->
+        <section id="homeKnowledgeHub" class="home-block container" style="padding-top: 0.5rem;">
+          <div class="card knowledge-hub-card">
+            <h2 class="section-heading">🛡️ Citizen Cyber Awareness & Privacy Hub</h2>
+            <p class="section-sub" style="margin-bottom: 1.25rem;">Select a category below to explore myths vs. facts, real-world case stories, or our privacy commitment.</p>
+
+            <div class="hub-tabs">
+              <button type="button" class="hub-tab-btn active" data-hub="hub-myths" onclick="switchHomeHub('hub-myths')">💡 Myths vs. Facts</button>
+              <button type="button" class="hub-tab-btn" data-hub="hub-stories" onclick="switchHomeHub('hub-stories')">📖 Real-World Cybercrime Case Stories</button>
+              <button type="button" class="hub-tab-btn" data-hub="hub-privacy" onclick="switchHomeHub('hub-privacy')">🔒 Zero-Tracking Promises</button>
+            </div>
+
+            <div id="hub-myths" class="hub-panel active">
+              <div class="myths-grid" id="mythsGrid"></div>
+            </div>
+
+            <div id="hub-stories" class="hub-panel">
+              <div class="stories-grid" id="storiesGrid"></div>
+            </div>
+
+            <div id="hub-privacy" class="hub-panel">
+              <div class="privacy-grid">
+                <div class="privacy-card">
+                  <h4>1. Local-First Storage</h4>
+                  <p>Your profile, module progress, and scores stay directly inside your browser. We never sell or harvest your personal browsing history.</p>
+                </div>
+                <div class="privacy-card">
+                  <h4>2. No Sensitive Credentials</h4>
+                  <p>CyberShield will never ask for your bank account number, UPI PIN, Aadhaar number, or OTPs during training or simulations.</p>
+                </div>
+                <div class="privacy-card">
+                  <h4>3. Direct Government Routing</h4>
+                  <p>When you report a cybercrime, we connect you straight to official Indian government channels (1930 & cybercrime.gov.in) with zero middlemen.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =========================================================
+           VIEW 2: MODULES (Module 1 to Module 8 -> Content, Pre-Assessment, Post-Assessment)
+           ========================================================= -->
+      <div id="modules" class="view container">
+        <div class="dash-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <h2>📚 CyberShield Modules</h2>
+            <p class="subtitle" style="margin-bottom:0;">Select a module below to view its content, Pre-Assessment, and Post-Assessment.</p>
+          </div>
+          <div class="module-progress-badge">
+            Modules Completed: <strong id="chapterProgressBadge">0 / 8</strong>
+          </div>
+        </div>
+
+        <div class="chapters-grid" id="chaptersGrid"></div>
+
+        <div id="chapterReaderCard" class="card chapter-reader hidden">
+          <div class="reader-top-bar">
+            <span class="pill-tag" id="readerChapterTag">Module 1 of 8</span>
+            <button type="button" class="btn-secondary" onclick="closeChapterReader()">✕ Close Module</button>
+          </div>
+          <h3 id="readerTitle" style="font-size:1.5rem;margin-bottom:0.35rem;"></h3>
+          <p id="readerSubtitle" class="subtitle"></p>
+
+          <div class="stage-tabs">
+            <button type="button" class="stage-btn active" id="chapTabLesson" onclick="switchChapterStep('lesson')">📖 Module Content</button>
+            <button type="button" class="stage-btn" id="chapTabPre" onclick="switchChapterStep('pre')">📝 Pre-Assessment</button>
+            <button type="button" class="stage-btn" id="chapTabPost" onclick="switchChapterStep('post')">✅ Post-Assessment</button>
+          </div>
+
+          <div id="chapterStepContent"></div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           VIEW 3: INTERACTIVE TOOLS & DETECTIVE GAME DASHBOARD
+           ========================================================= -->
+      <div id="dashboard" class="view container">
+        <div class="dash-header">
+          <h2>📊 CyberShield Security Tools & Detective Game Dashboard</h2>
+          <p class="subtitle">Track your readiness score, completed modules, and play the interactive Cyber Detective scam investigation game.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Readiness Score</h3>
+            <p class="stat-value" id="statScore">0%</p>
+          </div>
+          <div class="stat-card" style="cursor:pointer;" onclick="switchSection('modules')" title="Click to open Modules">
+            <h3>Modules Completed</h3>
+            <p class="stat-value" id="statModules">0 / 8</p>
+          </div>
+          <div class="stat-card">
+            <h3>Links Checked</h3>
+            <p class="stat-value" id="statLinks">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Post-Assessments</h3>
+            <p class="stat-value" id="statQuizzes">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Cases Solved</h3>
+            <p class="stat-value" id="statScenarios">0</p>
+          </div>
+        </div>
+
+        <!-- Tool Switcher Pills (Including New Detective Game Option) -->
+        <div class="tool-tabs">
+          <button class="tool-btn" onclick="switchSection('modules')">📚 Modules (1 – 8)</button>
+          <button class="tool-btn active" data-tool="detective-game">🕵️ Detective Game</button>
+          <button class="tool-btn" data-tool="link-checker">🔗 Link Checker</button>
+          <button class="tool-btn" data-tool="scenarios">🎭 Scam Scenarios</button>
+          <button class="tool-btn" data-tool="payment-quiz">💳 Fake Payment Quiz</button>
+          <button class="tool-btn" data-tool="simulator">📱 Simulator</button>
+          <button class="tool-btn" data-tool="checkup">🔒 Security Checkup</button>
+        </div>
+
+        <!-- NEW: Real-Life Cyber Detective Scam Investigation Game -->
+        <div id="detective-game" class="tool-panel active card">
+          <div class="detective-top-header">
+            <div>
+              <h3>🕵️ Cyber Detective: Real-Life Scam Investigation</h3>
+              <p class="subtitle" style="margin-bottom:0;">Step into the shoes of a cybercrime investigator. Inspect live messages, unlock hidden clues, and make the right call before the scammer drains the account!</p>
+            </div>
+            <div class="detective-hud">
+              <div class="hud-pill">🛡️ Safety HP: <strong id="detectiveHp">100%</strong></div>
+              <div class="hud-pill">⭐ Detective XP: <strong id="detectiveXp">0</strong></div>
+            </div>
+          </div>
+
+          <!-- Case Selector Pills -->
+          <div class="case-selector-row" id="detectiveCaseTabs"></div>
+
+          <!-- Active Investigation Board -->
+          <div id="detectiveBoard"></div>
+        </div>
+
+        <!-- Tool 1: Link Checker with Example URLs -->
+        <div id="link-checker" class="tool-panel card">
+          <h3>🔗 Suspicious Link Checker</h3>
+          <p class="subtitle">Paste any URL below or click one of the example URLs to test how phishing detection works.</p>
+          <div class="input-group">
+            <input type="text" id="urlInput" placeholder="e.g. http://verify-bank-login.xyz/account" />
+            <button class="btn-primary" id="checkUrlBtn">Analyze URL</button>
+          </div>
+
+          <div class="example-urls-box">
+            <span class="example-label">Try example URLs (click to test):</span>
+            <div class="example-chips">
+              <button type="button" class="example-chip danger-chip" onclick="testExampleUrl('http://sbi-kyc-update-alert.xyz/login')">🚨 http://sbi-kyc-update-alert.xyz/login</button>
+              <button type="button" class="example-chip warn-chip" onclick="testExampleUrl('http://192.168.1.45/free-gift-claim')">⚠️ http://192.168.1.45/free-gift-claim</button>
+              <button type="button" class="example-chip danger-chip" onclick="testExampleUrl('https://secure-paypal.com@evil-site.tk/verify')">🚨 https://secure-paypal.com@evil-site.tk/verify</button>
+              <button type="button" class="example-chip safe-chip" onclick="testExampleUrl('https://cybercrime.gov.in')">✅ https://cybercrime.gov.in</button>
+              <button type="button" class="example-chip safe-chip" onclick="testExampleUrl('https://www.rbi.org.in')">✅ https://www.rbi.org.in</button>
+            </div>
+          </div>
+
+          <div id="urlResult" class="result-box hidden"></div>
+        </div>
+
+        <!-- Tool 2: Scam Scenarios -->
+        <div id="scenarios" class="tool-panel card">
+          <h3>🎭 Scam Scenario Module</h3>
+          <div id="scenarioContainer"></div>
+        </div>
+
+        <!-- Tool 3: Fake Payment Quiz -->
+        <div id="payment-quiz" class="tool-panel card">
+          <h3>💳 Fake Payment Screenshot Quiz</h3>
+          <div id="paymentContainer"></div>
+        </div>
+
+        <!-- Tool 4: Simulator -->
+        <div id="simulator" class="tool-panel card">
+          <h3>📱 Interactive Phishing Simulator</h3>
+          <div id="simulatorContainer"></div>
+        </div>
+
+        <!-- Tool 5: Expanded Privacy & Security Checkup -->
+        <div id="checkup" class="tool-panel card">
+          <h3>🔒 Personal Security & Privacy Hygiene Checkup</h3>
+          <p class="subtitle">Tick all the security practices you actively follow to calculate your protection score.</p>
+          <div id="checkupList" class="checklist"></div>
+          <div class="checkup-footer">
+            <span>Completed: <strong id="hygieneCount">0 / 10</strong> &nbsp;|&nbsp; Hygiene Score: <strong id="hygieneScore">0%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           VIEW 4: DEDICATED VICTIM / CRIME REPORTING DASHBOARD
+           ========================================================= -->
+      <div id="report-crime" class="view container">
+        <div class="victim-banner">
+          <span class="urgent-badge">⏱️ GOLDEN HOUR RESPONSE — ACT IMMEDIATELY</span>
+          <h2>🚨 Cybercrime Victim Assistance & Reporting Dashboard</h2>
+          <p>If you have lost money to UPI fraud, phishing, fake apps, or online extortion, report within the first <strong>2 hours</strong> to freeze the scammer's bank account.</p>
+        </div>
+
+        <div class="report-options-grid">
+          <div class="report-card call-card">
+            <div class="report-icon">📞</div>
+            <h3>Option 1: Call National Cyber Helpline</h3>
+            <div class="helpline-number">1930</div>
+            <p>Available <strong>24x7</strong> across India (operated by I4C / Ministry of Home Affairs). Calling 1930 immediately triggers a financial freeze request on the fraudster's account.</p>
+            <div class="report-actions">
+              <a href="tel:1930" class="btn-danger btn-full">📞 Dial 1930 Now</a>
+              <button class="btn-secondary btn-full" onclick="copyHelpline()">📋 Copy Number (1930)</button>
+            </div>
+            <p id="copyNotice" class="copy-notice hidden">✅ Copied 1930 to clipboard!</p>
+          </div>
+
+          <div class="report-card portal-card">
+            <div class="report-icon">🏛️</div>
+            <h3>Option 2: Report on Official Govt. Portal</h3>
+            <div class="portal-domain">cybercrime.gov.in</div>
+            <p>File an official online complaint with the <strong>National Cyber Crime Reporting Portal</strong> for financial fraud, social media hacking, or cyberbullying.</p>
+            <div class="report-actions">
+              <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" class="btn-primary btn-full">🌐 Open Official Govt. Website ↗</a>
+              <button class="btn-secondary btn-full" onclick="toggleChecklist()">📝 View Required Documents</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card victim-prep-card" id="victimPrepBox">
+          <h3>📋 Keep These Ready Before Calling 1930 or Filing Online</h3>
+          <div class="prep-grid">
+            <div class="prep-item">
+              <strong>1. Transaction Details</strong>
+              <span>12-digit UTR / Reference Number, exact amount lost, date, and time of transaction.</span>
+            </div>
+            <div class="prep-item">
+              <strong>2. Account Information</strong>
+              <span>Your bank name/account number and the scammer's UPI ID, phone number, or website link.</span>
+            </div>
+            <div class="prep-item">
+              <strong>3. Screenshots & Proof</strong>
+              <span>Screenshots of the payment receipt, WhatsApp/SMS chat, and call logs (do not delete anything).</span>
+            </div>
+            <div class="prep-item">
+              <strong>4. Freeze Your Card/UPI</strong>
+              <span>Immediately call your bank's customer care to block compromised cards or net banking.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           VIEW 5: SEPARATE DEDICATED FEEDBACK PAGE
+           ========================================================= -->
+      <div id="feedback" class="view container">
+        <div class="feedback-page-header">
+          <span class="pill-tag">Community Input & Scam Intelligence</span>
+          <h2>💬 CyberShield Citizen Feedback & Scam Reporting</h2>
+          <p class="subtitle">Share your experience, suggest new training modules, or submit suspicious scam messages to help protect others.</p>
+        </div>
+
+        <div class="feedback-wrapper">
+          <form id="feedbackForm" class="feedback-form">
+            <div class="feedback-row">
+              <div class="form-group">
+                <label for="fbName">Your Name *</label>
+                <input type="text" id="fbName" placeholder="Enter your full name" required />
+              </div>
+              <div class="form-group">
+                <label for="fbEmail">Email Address (Optional)</label>
+                <input type="email" id="fbEmail" placeholder="you@example.com" />
+              </div>
+            </div>
+
+            <div class="feedback-row">
+              <div class="form-group">
+                <label for="fbCategory">Feedback Topic / Category *</label>
+                <select id="fbCategory" required>
+                  <option value="General Feedback">General Feedback</option>
+                  <option value="Report a New Scam Pattern">Report a New Scam Pattern</option>
+                  <option value="UPI / Banking Fraud Alert">UPI / Banking Fraud Alert</option>
+                  <option value="Suspicious Phishing Link Submission">Suspicious Phishing Link Submission</option>
+                  <option value="UI / Feature Suggestion">UI / Feature Suggestion</option>
+                  <option value="Module / Assessment Feedback">Module / Assessment Feedback</option>
+                  <option value="Victim Helpline (1930) Experience">Victim Helpline (1930) Experience</option>
+                  <option value="Bug / Technical Issue">Bug / Technical Issue</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="fbRating">Overall Platform Experience *</label>
+                <select id="fbRating" required>
+                  <option value="5 - Excellent & Very Helpful">⭐⭐⭐⭐⭐ Excellent & Very Helpful</option>
+                  <option value="4 - Good & Easy to Use">⭐⭐⭐⭐ Good & Easy to Use</option>
+                  <option value="3 - Average">⭐⭐⭐ Average</option>
+                  <option value="2 - Needs Improvement">⭐⭐ Needs Improvement</option>
+                  <option value="1 - Facing Issues">⭐ Facing Issues</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fbMessage">Detailed Message *</label>
+              <textarea id="fbMessage" rows="5" placeholder="Describe your feedback, feature request, or the scam message/link you encountered..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary">Submit Feedback</button>
+            <p id="fbStatus" class="feedback-status hidden"></p>
+          </form>
+
+          <div id="recentFeedbackBox" class="recent-fb-box hidden">
+            <h4>🗂️ Your Submitted Feedback</h4>
+            <div id="recentFeedbackList"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Global Persistent Footer -->
+    <footer class="footer">
+      <p>CyberShield — Community Cybersecurity Awareness & Victim Support Platform | Emergency Helpline: <strong>1930</strong></p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
